@@ -1,13 +1,1265 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Isla Sakay Admin</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Isla Sakay QA CRUD Flow Checklist</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --paper: #ffffff;
+      --ink: #102033;
+      --muted: #5f7087;
+      --line: #d8e0ea;
+      --blue: #0f6cbd;
+      --blue-soft: #eaf4ff;
+      --green: #0f8a5f;
+      --green-soft: #e8f8f1;
+      --amber: #a05a00;
+      --amber-soft: #fff2de;
+      --red: #b42318;
+      --red-soft: #fdeceb;
+      --slate: #eef2f8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, #eef5ff 0%, var(--bg) 100%);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .page {
+      width: min(1120px, calc(100vw - 32px));
+      margin: 24px auto 48px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #0b1f3a, #12345f);
+      color: #f8fbff;
+      border-radius: 24px;
+      padding: 28px 30px;
+      box-shadow: 0 22px 50px rgba(16, 32, 51, 0.18);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: 34px;
+      line-height: 1.12;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 760px;
+      color: rgba(248, 251, 255, 0.82);
+      font-size: 15px;
+    }
+
+    .meta {
+      display: grid;
+      gap: 10px;
+      min-width: 280px;
+    }
+
+    .meta-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .meta-card .label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      opacity: 0.72;
+      font-weight: 700;
+    }
+
+    .meta-card .value {
+      margin-top: 6px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .section {
+      margin-top: 24px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 10px 24px rgba(18, 52, 95, 0.05);
+    }
+
+    .section h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+    }
+
+    .section p.lead {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .card {
+      border: 1px solid var(--line);
+      background: #fbfdff;
+      border-radius: 18px;
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .tag.blue { background: var(--blue-soft); color: var(--blue); }
+    .tag.green { background: var(--green-soft); color: var(--green); }
+    .tag.amber { background: var(--amber-soft); color: var(--amber); }
+    .tag.red { background: var(--red-soft); color: var(--red); }
+
+    ol, ul {
+      margin: 10px 0 0 20px;
+      padding: 0;
+    }
+
+    li { margin: 6px 0; }
+
+    .checklist {
+      margin-left: 0;
+      list-style: none;
+    }
+
+    .checklist li {
+      list-style: none;
+      margin-left: 0;
+    }
+
+    .check {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 8px 0;
+    }
+
+    .check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      margin-top: 3px;
+      accent-color: var(--blue);
+      flex: 0 0 auto;
+    }
+
+    .check span {
+      flex: 1;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--slate);
+      color: #314459;
+      font-size: 14px;
+    }
+
+    .callout {
+      border-left: 4px solid var(--blue);
+      background: var(--blue-soft);
+      padding: 14px 16px;
+      border-radius: 0 14px 14px 0;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .status-grid {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .status-item {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: #fcfdff;
+    }
+
+    .status-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .phase {
+      border-top: 1px solid var(--line);
+      margin-top: 18px;
+      padding-top: 18px;
+    }
+
+    .phase:first-of-type {
+      border-top: 0;
+      margin-top: 0;
+      padding-top: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #f3f7fd;
+    }
+
+    code {
+      background: #eff3f8;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.94em;
+    }
+
+    .footer {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .flow-order {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .flow-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid #cfe0f7;
+      background: #f7fbff;
+      color: #18468f;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .flow-chip .step-no {
+      display: inline-flex;
+      width: 24px;
+      height: 24px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .flow-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .flow-step {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: #fbfdff;
+      padding: 18px;
+    }
+
+    .flow-step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .flow-step-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .flow-step-number {
+      display: inline-flex;
+      width: 34px;
+      height: 34px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: #173f87;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .flow-step h3 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .flow-step p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 14px;
+    }
+
+    .info-box {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fbfdff;
+      padding: 14px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .write-line {
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid #c8d6e7;
+      border-radius: 10px;
+      background: #fff;
+      padding: 8px 10px;
+      font: inherit;
+      color: var(--ink);
+    }
+
+    .notes-box {
+      margin-top: 16px;
+      border: 1px dashed #b9c8db;
+      border-radius: 16px;
+      padding: 14px 16px;
+      background: #fbfdff;
+    }
+
+    .notes-box strong {
+      display: block;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .notes-area {
+      width: 100%;
+      min-height: 96px;
+      border: 1px solid #c8d6e7;
+      border-radius: 10px;
+      background: #fff;
+      padding: 10px 12px;
+      font: inherit;
+      color: var(--ink);
+      resize: vertical;
+    }
+
+    .toolbar {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 18px rgba(15, 32, 65, 0.12);
+    }
+
+    .btn.primary {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .btn.secondary {
+      background: #ecf3ff;
+      color: #124794;
+      border: 1px solid #c9dcfb;
+    }
+
+    .btn.ghost {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .toolbar-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .page { width: 100%; margin: 0; }
+      .hero, .section, .card, .status-item { box-shadow: none; }
+      .section, .card, .status-item { break-inside: avoid; }
+      .toolbar { display: none; }
+    }
+
+    @media (max-width: 900px) {
+      .grid.two, .grid.three, .status-grid, .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <span class="eyebrow">Isla Sakay QA Checklist</span>
+          <h1>CLIENT QA FLOW RUNBOOK</h1>
+          <p>
+            This checklist is designed for client and stakeholder walkthroughs of the Isla Sakay web system.
+            It follows the real system flow, covering setup, CRUD actions, bookings, payments, status changes, and tracking behavior.
+          </p>
+        </div>
+        <div class="meta">
+          <div class="meta-card">
+            <div class="label">Audience</div>
+            <div class="value">Client</div>
+          </div>
+          <div class="meta-card">
+            <div class="label">Focus</div>
+            <div class="value">Create, Edit, Delete, Update</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Walkthrough Information</h2>
+      <p class="lead">Use this section to prepare the checklist for your client presentation or sign-off session.</p>
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>Client Name</strong>
+          <input class="write-line" type="text" data-persist="client_name" placeholder="Enter client name" />
+        </div>
+        <div class="info-box">
+          <strong>Presenter</strong>
+          <input class="write-line" type="text" data-persist="presenter" placeholder="Enter presenter name" />
+        </div>
+        <div class="info-box">
+          <strong>Date</strong>
+          <input class="write-line" type="date" data-persist="walkthrough_date" />
+        </div>
+        <div class="info-box">
+          <strong>Version</strong>
+          <input class="write-line" type="text" data-persist="version" placeholder="Enter version" />
+        </div>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" type="button" id="save-progress">Save Progress</button>
+        <button class="btn secondary" type="button" id="export-filled-html">Export Filled Checklist</button>
+        <button class="btn secondary" type="button" id="print-pdf">Print / Save PDF</button>
+        <button class="btn ghost" type="button" id="reset-checklist">Reset Form</button>
+      </div>
+      <div class="toolbar-note">
+        After the walkthrough, the client can export the filled checklist and send the exported HTML file or PDF back to your team.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Walkthrough Goal</h2>
+      <p class="lead">
+        This session is intended to help the client explore the Isla Sakay system from setup to daily operations,
+        including vessel setup, scheduling, bookings, payment verification, and live tracking visibility.
+      </p>
+      <div class="grid three">
+        <div class="card">
+          <span class="tag blue">Goal 1</span>
+          <h3>See The Setup Flow</h3>
+          <p>Review how routes, fares, operators, vessels, and schedules are created and managed.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">Goal 2</span>
+          <h3>See The Booking Flow</h3>
+          <p>Observe person and cargo bookings, payment options, and discount handling.</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">Goal 3</span>
+          <h3>See The Operations Flow</h3>
+          <p>Review payment verification, vessel tracking, and operational status behavior.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Walkthrough Order</h2>
+      <p class="lead">Use this order so the data dependencies stay aligned with how the system is meant to operate.</p>
+      <div class="grid three">
+        <div class="card">
+          <span class="tag blue">Stage 1</span>
+          <h3>Setup</h3>
+          <ul class="checklist">
+            <li><label class="check"><input type="checkbox" /><span>Barangays</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Fares</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Boat Operators</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Admins</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Vessels</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Schedules</span></label></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag green">Stage 2</span>
+          <h3>Bookings</h3>
+          <ul class="checklist">
+            <li><label class="check"><input type="checkbox" /><span>Person Bookings</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Cargo Bookings</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Cash flow</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>GCash flow</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Senior/PWD discount</span></label></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag amber">Stage 3</span>
+          <h3>Operations</h3>
+          <ul class="checklist">
+            <li><label class="check"><input type="checkbox" /><span>Payment Verification</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Vessel Tracking</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Status changes</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Completion flow</span></label></li>
+            <li><label class="check"><input type="checkbox" /><span>Cross-module rules</span></label></li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout">
+        Recommended practice: complete each module's create and validation checks before moving to edit, delete, and status-change checks.
+      </div>
+      <div class="notes-box">
+        <strong>Section Notes</strong>
+        <textarea class="notes-area" data-persist="notes_walkthrough_order" placeholder="Write remarks or observations here..."></textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Setup Module Checklist</h2>
+      <p class="lead">This section is arranged in the same order the system is normally configured. The client can follow it like a guided setup flow from foundation data up to deployable schedules.</p>
+      <div class="flow-order">
+        <span class="flow-chip"><span class="step-no">1</span>Barangays</span>
+        <span class="flow-chip"><span class="step-no">2</span>Fares</span>
+        <span class="flow-chip"><span class="step-no">3</span>Boat Operators</span>
+        <span class="flow-chip"><span class="step-no">4</span>Admins</span>
+        <span class="flow-chip"><span class="step-no">5</span>Boat Management</span>
+        <span class="flow-chip"><span class="step-no">6</span>Schedule Management</span>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">1</span>
+              <div>
+                <h3>Barangays</h3>
+                <p>Start with location records because routes and fares depend on them.</p>
+              </div>
+            </div>
+            <span class="tag blue">Foundation</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Create at least 2 barangays</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Edit one barangay</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Delete one barangay if safe</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Blank name blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Duplicate name blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Inline error is visible</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">2</span>
+              <div>
+                <h3>Fares</h3>
+                <p>After barangays exist, configure the routes and pricing that bookings will use.</p>
+              </div>
+            </div>
+            <span class="tag blue">Pricing</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Create one Boat/Banca fare</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Create one Cargo fare</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Edit an existing fare</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Delete an unused fare if allowed</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Toggle active/inactive if supported</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Duplicate fare name blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Invalid route blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Invalid price or distance blocked</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">3</span>
+              <div>
+                <h3>Boat Operators</h3>
+                <p>Register the people who will operate banca and cargo vessels before assigning vessels and schedules.</p>
+              </div>
+            </div>
+            <span class="tag blue">Personnel</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Create one Banca operator</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Create one Cargo operator</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Edit an existing operator</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Activate / deactivate operator</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Delete operator with confirm flow</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Open row details sheet</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Username with spaces blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Duplicate username blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Duplicate email blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Duplicate license number blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Invalid license format blocked</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">4</span>
+              <div>
+                <h3>Admins</h3>
+                <p>Review admin user management so the client understands access control and administrative account handling.</p>
+              </div>
+            </div>
+            <span class="tag blue">Access</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Create one admin</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Edit an existing admin</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Activate / deactivate admin</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Delete a normal admin if allowed</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Open row details sheet</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Username with spaces blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Duplicate username blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Duplicate email blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Password confirmation flow works</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">5</span>
+              <div>
+                <h3>Boat Management</h3>
+                <p>Create deployable vessels, assign routes and operators, and review the registry status flow.</p>
+              </div>
+            </div>
+            <span class="tag blue">Registry</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Create one Banca vessel</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Create one Cargo vessel</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Confirm generated code uses <code>B-NAME-1234</code> or <code>C-NAME-1234</code></span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Edit an existing vessel</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Delete a safe vessel if allowed</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Open row details inspector</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Only readable name is entered manually</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Registration is auto-generated</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Route and operator assignment required</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Invalid capacity blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Status change blocked when vessel has active or same-day future schedule</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">6</span>
+              <div>
+                <h3>Schedule Management</h3>
+                <p>Finish the setup flow by assigning registered vessels to actual trip schedules.</p>
+              </div>
+            </div>
+            <span class="tag blue">Dispatch</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Create one Banca schedule</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Create one Cargo schedule</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Edit an existing schedule</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Delete one schedule</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Open row details inspector</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" /><span>Only registered vessels can be assigned</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Missing boat, operator, route blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Invalid trip time blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" /><span>Selected day logic works</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Setup Notes</strong>
+        <textarea class="notes-area" data-persist="notes_setup" placeholder="Write setup walkthrough remarks here..."></textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Booking Module Checklist</h2>
+      <p class="lead">This section follows the booking journey from passenger booking to cargo booking.</p>
+      <div class="flow-order">
+        <span class="flow-chip"><span class="step-no">1</span>Person Bookings</span>
+        <span class="flow-chip"><span class="step-no">2</span>Cargo Bookings</span>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">1</span>
+              <div>
+                <h3>Person Bookings</h3>
+                <p>Review walk-in and app-user booking, schedule selection, payment choice, and mixed senior/PWD discount flow.</p>
+              </div>
+            </div>
+            <span class="tag green">Passenger Flow</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_walkin" /><span>Create manual walk-in booking</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_appuser" /><span>Create booking using existing app user</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_picker" /><span>Check schedule picker modal</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_quote" /><span>Check quote summary</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_cash" /><span>Create one cash booking</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_gcash" /><span>Create one GCash booking</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_complete" /><span>Mark a confirmed booking completed</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_discount_mix" /><span>Create mixed booking with regular + senior + PWD</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_discount_ids" /><span>Require IDs for every senior/PWD count</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_discount_total" /><span>Senior + PWD cannot exceed total passengers</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_person_discount_quote" /><span>Quote shows discount amount correctly</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">2</span>
+              <div>
+                <h3>Cargo Bookings</h3>
+                <p>Review schedule-first booking, sender and receiver details, weight checks, payment, and rebooking behavior.</p>
+              </div>
+            </div>
+            <span class="tag green">Cargo Flow</span>
+          </div>
+          <div class="grid two">
+            <div class="card">
+              <h3>Client Flow</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_schedule" /><span>Select schedule first</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_sender_manual" /><span>Create manual sender booking</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_sender_appuser" /><span>Create sender using existing app user</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_cash" /><span>Create one cash booking</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_gcash" /><span>Create one GCash booking</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_complete" /><span>Mark a confirmed cargo booking completed if flow exists</span></label></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Expected Behavior</h3>
+              <ul class="checklist">
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_weight_block" /><span>Overweight cargo blocked before payment</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_receiver_required" /><span>Missing receiver info blocked</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_gcash_ref" /><span>GCash reference required</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_gcash_proof" /><span>GCash screenshot required</span></label></li>
+                <li><label class="check"><input type="checkbox" data-persist="booking_cargo_rebook" /><span>Rejected cargo schedule can be rebooked</span></label></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Booking Notes</strong>
+        <textarea class="notes-area" data-persist="notes_booking" placeholder="Write booking walkthrough remarks here..."></textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Operations Checklist</h2>
+      <p class="lead">This section follows the system's daily operations path after setup and bookings are already available.</p>
+      <div class="flow-order">
+        <span class="flow-chip"><span class="step-no">1</span>Payment Verification</span>
+        <span class="flow-chip"><span class="step-no">2</span>Vessel Tracking</span>
+        <span class="flow-chip"><span class="step-no">3</span>App Users And Alerts</span>
+      </div>
+
+      <div class="flow-grid">
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">1</span>
+              <div>
+                <h3>Payment Verification</h3>
+                <p>Review grouped payment queues, proof viewing, and the approval or rejection flow.</p>
+              </div>
+            </div>
+            <span class="tag amber">Verification</span>
+          </div>
+          <div class="card">
+            <ul class="checklist">
+              <li><label class="check"><input type="checkbox" data-persist="ops_verification_tabs" /><span>Check All / Boat / Cargo tabs</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_verification_counts" /><span>Counts appear in tabs</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_verification_relative" /><span>Submitted time is relative</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_verification_proof" /><span>Open proof image</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_verification_approve" /><span>Approve one payment</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_verification_reject" /><span>Reject one payment</span></label></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">2</span>
+              <div>
+                <h3>Vessel Tracking</h3>
+                <p>Review the tracking board, selected-day counts, trip status, and vessel detail inspector.</p>
+              </div>
+            </div>
+            <span class="tag amber">Tracking</span>
+          </div>
+          <div class="card">
+            <ul class="checklist">
+              <li><label class="check"><input type="checkbox" data-persist="ops_tracking_date" /><span>Change selected date</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_tracking_counts" /><span>Check tab counts follow chosen date only</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_tracking_inspector" /><span>Open row details inspector</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_tracking_manifest" /><span>Review manifest cards</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_tracking_status" /><span>Review trip status and availability</span></label></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="flow-step">
+          <div class="flow-step-header">
+            <div class="flow-step-title">
+              <span class="flow-step-number">3</span>
+              <div>
+                <h3>App Users And Alerts</h3>
+                <p>Review app user details, autofill-ready contact data, and the alert and feed presentation.</p>
+              </div>
+            </div>
+            <span class="tag amber">Visibility</span>
+          </div>
+          <div class="card">
+            <ul class="checklist">
+              <li><label class="check"><input type="checkbox" data-persist="ops_users_details" /><span>Open app user detail sheet</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_users_contact" /><span>Check contact info for autofill use</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_alerts_feed" /><span>Open alerts and realtime feed</span></label></li>
+              <li><label class="check"><input type="checkbox" data-persist="ops_alerts_density" /><span>Check dense-data readability</span></label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Operations Notes</strong>
+        <textarea class="notes-area" data-persist="notes_operations" placeholder="Write operations walkthrough remarks here..."></textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Cross-Module Rule Checklist</h2>
+      <div class="status-grid">
+        <div class="status-item">
+          <strong>Vessel Status Protection</strong>
+          Vessel with active or same-day future schedule should not be moved to <code>unregistered</code> or <code>coding</code>.
+        </div>
+        <div class="status-item">
+          <strong>Registered Vessel Requirement</strong>
+          Only registered vessels should be usable in schedule creation.
+        </div>
+        <div class="status-item">
+          <strong>Senior / PWD Discount Rule</strong>
+          Only discounted passengers receive 20% deduction, not the whole booking.
+        </div>
+        <div class="status-item">
+          <strong>Cargo Rebooking Rule</strong>
+          Rejected or cancelled cargo booking must not permanently lock the schedule.
+        </div>
+        <div class="status-item">
+          <strong>Payment vs Completion</strong>
+          Payment approval and trip completion must remain separate actions.
+        </div>
+        <div class="status-item">
+          <strong>App User Autofill</strong>
+          Existing app user selection should auto-fill and lock relevant sender/passenger info.
+        </div>
+      </div>
+
+      <div class="notes-box">
+        <strong>Rule Notes</strong>
+        <textarea class="notes-area" data-persist="notes_rules" placeholder="Write cross-module observations here..."></textarea>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Full CRUD Sweep Table</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Module</th>
+            <th>Create</th>
+            <th>View</th>
+            <th>Edit</th>
+            <th>Delete</th>
+            <th>Status Update</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Barangays</td><td>Yes</td><td>If available</td><td>Yes</td><td>Yes</td><td>If available</td></tr>
+          <tr><td>Fares</td><td>Yes</td><td>If available</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Boat Operators</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Admins</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Vessels</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td>Schedules</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Runtime / dispatch state</td></tr>
+          <tr><td>Person Bookings</td><td>Yes</td><td>Yes</td><td>If available</td><td>If available</td><td>Yes</td></tr>
+          <tr><td>Cargo Bookings</td><td>Yes</td><td>Yes</td><td>If available</td><td>If available</td><td>Yes</td></tr>
+          <tr><td>Payment Verification</td><td>Queue-based</td><td>Yes</td><td>No</td><td>No</td><td>Approve / Reject</td></tr>
+          <tr><td>Vessel Tracking</td><td>Operational</td><td>Yes</td><td>No direct CRUD</td><td>No</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+      <div class="note">
+        Tip: if you are presenting this to a client, treat the table above as a final sign-off page after the guided walkthrough is complete.
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Bug Logging Format</h2>
+      <p class="lead">If the client finds an issue during the walkthrough, record it in this format.</p>
+      <div class="card">
+        <ol>
+          <li>Module</li>
+          <li>Action performed</li>
+          <li>Test data used</li>
+          <li>Expected result</li>
+          <li>Actual result</li>
+          <li>Error text or log</li>
+          <li>Screenshot</li>
+          <li>Severity: Blocker / Major / Minor</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Client Sign-Off</h2>
+      <p class="lead">Use this section at the end of the walkthrough to capture feedback and sign-off status.</p>
+      <div class="grid two">
+        <div class="card">
+          <span class="tag green">Approval</span>
+          <h3>Overall Impression</h3>
+          <ul class="checklist">
+            <li><label class="check"><input type="checkbox" data-persist="signoff_walkthrough_complete" /><span>Walkthrough completed</span></label></li>
+            <li><label class="check"><input type="checkbox" data-persist="signoff_core_flow" /><span>Core flow understood</span></label></li>
+            <li><label class="check"><input type="checkbox" data-persist="signoff_approved" /><span>Client approved current direction</span></label></li>
+            <li><label class="check"><input type="checkbox" data-persist="signoff_followup" /><span>Follow-up revisions requested</span></label></li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag amber">Details</span>
+          <h3>Sign-Off Information</h3>
+          <div class="info-grid" style="grid-template-columns: 1fr; margin-top: 0;">
+            <div class="info-box">
+              <strong>Approved By</strong>
+              <input class="write-line" type="text" data-persist="signoff_approved_by" placeholder="Enter name" />
+            </div>
+            <div class="info-box">
+              <strong>Date</strong>
+              <input class="write-line" type="date" data-persist="signoff_date" />
+            </div>
+            <div class="info-box">
+              <strong>Signature</strong>
+              <input class="write-line" type="text" data-persist="signoff_signature" placeholder="Type name or initials" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="notes-box">
+        <strong>Final Client Comments</strong>
+        <textarea class="notes-area" data-persist="notes_final" placeholder="Write final client comments here..."></textarea>
+      </div>
+    </section>
+
+    <p class="footer">
+      Isla Sakay CRUD Flow Checklist - Client walkthrough format - Ready for browser print to PDF
+    </p>
+  </div>
+  <script>
+    (function () {
+      const STORAGE_KEY = "isla_sakay_flowchecklist_v1";
+      const fields = Array.from(document.querySelectorAll("input, textarea"));
+
+      const getKey = (el, index) => el.dataset.persist || el.name || el.id || `field_${index}`;
+
+      const readState = () => {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch (err) {
+          return {};
+        }
+      };
+
+      const writeState = (state) => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      };
+
+      const saveProgress = () => {
+        const state = {};
+        fields.forEach((field, index) => {
+          const key = getKey(field, index);
+          if (field.type === "checkbox") {
+            state[key] = field.checked;
+          } else {
+            state[key] = field.value;
+          }
+        });
+        writeState(state);
+      };
+
+      const loadProgress = () => {
+        const state = readState();
+        fields.forEach((field, index) => {
+          const key = getKey(field, index);
+          if (!(key in state)) return;
+          if (field.type === "checkbox") {
+            field.checked = Boolean(state[key]);
+          } else {
+            field.value = state[key];
+          }
+        });
+      };
+
+      const exportFilledHtml = () => {
+        const clone = document.documentElement.cloneNode(true);
+        const cloneFields = Array.from(clone.querySelectorAll("input, textarea"));
+        fields.forEach((field, index) => {
+          const cloneField = cloneFields[index];
+          if (!cloneField) return;
+          if (field.type === "checkbox") {
+            if (field.checked) {
+              cloneField.setAttribute("checked", "checked");
+            } else {
+              cloneField.removeAttribute("checked");
+            }
+          } else if (cloneField.tagName.toLowerCase() === "textarea") {
+            cloneField.textContent = field.value;
+          } else {
+            cloneField.setAttribute("value", field.value);
+          }
+        });
+
+        const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "isla-sakay-client-qa-checklist.html";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
+
+      const resetChecklist = () => {
+        if (!confirm("Reset all fields and checkboxes? This cannot be undone.")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        fields.forEach((field) => {
+          if (field.type === "checkbox") {
+            field.checked = false;
+          } else {
+            field.value = "";
+          }
+        });
+      };
+
+      const saveBtn = document.getElementById("save-progress");
+      const exportBtn = document.getElementById("export-filled-html");
+      const printBtn = document.getElementById("print-pdf");
+      const resetBtn = document.getElementById("reset-checklist");
+
+      if (saveBtn) {
+        saveBtn.addEventListener("click", () => {
+          saveProgress();
+          alert("Checklist progress saved in this browser.");
+        });
+      }
+
+      if (exportBtn) {
+        exportBtn.addEventListener("click", () => {
+          saveProgress();
+          exportFilledHtml();
+        });
+      }
+
+      if (printBtn) {
+        printBtn.addEventListener("click", () => {
+          saveProgress();
+          window.print();
+        });
+      }
+
+      if (resetBtn) {
+        resetBtn.addEventListener("click", resetChecklist);
+      }
+
+      fields.forEach((field) => {
+        field.addEventListener("change", saveProgress);
+      });
+
+      loadProgress();
+    })();
+  </script>
+</body>
 </html>
